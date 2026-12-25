@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PointPillars | KITTI experiment lab</title>
+    <title>PointPillars KITTI ablations | 3D AP40 vs training-step time</title>
     <style>
       :root {
         color-scheme: dark;
@@ -166,9 +166,18 @@
         position: absolute;
         top: 7px;
         right: 9px;
-        color: var(--sub);
-        font: 11px var(--mono);
+        z-index: 1;
+        color: #ffd7a6;
+        background: #090f18e6;
+        border: 1px dashed var(--b);
+        border-radius: 4px;
+        padding: 5px 8px;
+        font: 700 12px/1.2 var(--mono);
+        letter-spacing: 1px;
         pointer-events: none;
+      }
+      .note.warn {
+        border-left-color: var(--b);
       }
       article {
         border: 1px solid var(--line);
@@ -482,19 +491,20 @@
           <div class="tag">KITTI &nbsp; / &nbsp; MMDetection3D</div>
           <h1>From points<br />to <em>3D boxes.</em></h1>
           <p>
-            What happens when each pillar holds twice as many points and the detector changes its box loss?
-            Explore six experiments on KITTI validation data.
+            What happens when the cap on points per pillar doubles from 32 to 64 and the box loss changes
+            from Smooth L1 (weight 2.0) to L1 (weight 0.25)? Explore six recorded runs on the KITTI
+            validation split, each compared with its own control.
           </p>
           <div class="stats">
             <div>
               <b>+0.60 <small style="display: inline">pp</small></b
-              ><small>3D AP40 · Moderate</small>
+              ><small>3D AP40 Moderate · absolute</small>
             </div>
-            <div><b>−13.74%</b><small>Time per train step</small></div>
+            <div><b>−13.74 %</b><small>Training-step time · relative</small></div>
           </div>
         </div>
         <div class="scene">
-          <span class="overlay">ILLUSTRATIVE SCENE &nbsp; / &nbsp; SYNTHETIC</span
+          <span class="overlay">SYNTHETIC SCENE · NOT KITTI · NO INFERENCE</span
           ><canvas id="scene" tabindex="0" aria-label="Rotatable synthetic LiDAR street scene"></canvas>
           <div class="row">
             <small>Drag to orbit · Arrow keys to rotate</small>
@@ -533,12 +543,12 @@
         </p>
       </article>
       <article id="lab">
-        <div class="kicker">02 &nbsp; / &nbsp; KITTI validation</div>
-        <h2>Accuracy versus training cost</h2>
+        <div class="kicker">02 &nbsp; / &nbsp; Recorded evaluations · KITTI validation, historical runs</div>
+        <h2>Accuracy versus training-step time</h2>
         <div class="tabs">
           <select id="trial" aria-label="Experiment">
             <option value="11">64 points + L1</option>
-            <option value="10">L1 regression</option>
+            <option value="10">L1 loss (weight 0.25)</option>
             <option value="9">128 channels</option>
             <option value="8">64 points</option>
             <option value="7">0.08 m pillars</option>
@@ -561,28 +571,34 @@
             <option selected>Moderate</option>
             <option>Hard</option>
           </select>
-          <select id="source" aria-label="Source">
-            <option value="log">Appendix B log</option>
-            <option value="table">Printed tables</option>
+          <select id="source" aria-label="Source for run 11">
+            <option value="log">Logged AP40 (ap40.png)</option>
+            <option value="table">Printed table</option>
           </select>
         </div>
         <div class="plots">
           <div>
             <div class="row">
               <h3 id="series"></h3>
-              <small>● Base &nbsp; <em>● Run</em></small>
+              <small>● Control &nbsp; <em>● Run</em></small>
             </div>
             <div id="bars"></div>
           </div>
           <div>
             <div class="row">
-              <h3>Change from baseline</h3>
+              <h3>Change against each run’s own control</h3>
               <small>All six runs</small>
             </div>
             <div id="scatter"></div>
           </div>
         </div>
         <div id="result" class="note"></div>
+        <div id="mismatch" class="note warn" hidden>
+          Printed table 11 differs from the logged AP40 in four cells: Cyclist 3D Moderate 69.45 printed vs
+          60.5718 logged; Cyclist BEV Moderate 65.77 vs 65.7220; Cyclist AOS Moderate 68.89 vs 69.45;
+          Overall AOS Moderate 68.12 vs 68.78. Five further cells differ by less than 0.01, consistent with
+          truncation to two decimals. Both sources are kept; the log is the default.
+        </div>
         <p class="fine" id="foot"></p>
       </article>
       <article id="evidence">
@@ -599,11 +615,11 @@
               <tr>
                 <th>Experiment</th>
                 <th>Scope</th>
-                <th>Base</th>
+                <th>Control</th>
                 <th>Run</th>
-                <th>Δ points</th>
-                <th>ms / step</th>
-                <th>Δ time</th>
+                <th>Δ pp</th>
+                <th>Run ms / step</th>
+                <th>Δ time %</th>
               </tr>
             </thead>
             <tbody id="matrix"></tbody>
@@ -620,8 +636,11 @@
           <div class="kicker">04 &nbsp; / &nbsp; Evidence audit</div>
           <h2>Which cyclist score is right?</h2>
           <p>
-            The printed table gives 69.45. The strict-threshold log puts that value in orientation and
-            reports 60.5718 for 3D Moderate. The corrected class mean matches the logged overall score.
+            Printed table 11 gives 69.45 for Cyclist 3D Moderate. In the logged AP40 output that value is the
+            Cyclist orientation (AOS) score, and 3D Moderate is 60.5718. With 60.5718 the class mean equals the
+            logged Overall score. A 3D score of 69.45 would also exceed the printed BEV score (65.77) at the
+            same IoU threshold, which 3D AP cannot do. Three more printed cells differ from the log: select
+            “Printed table” for run 11 to list them.
           </p>
           <div class="note mono">(48.0751 + 60.5718 + 75.2768) / 3 = 61.3079</div>
         </article>
@@ -629,9 +648,9 @@
           <div class="kicker">05 &nbsp; / &nbsp; Interpretation</div>
           <h2>Three changes in one run</h2>
           <p>
-            Capacity rises from 32 to 64 points, box regression changes from Smooth L1 to L1 and its weight
-            falls from 2.0 to 0.25. Focal loss stays fixed for classification. Each contribution would need
-            its own controlled run.
+            The cap rises from 32 to 64 points per pillar, the box loss changes from Smooth L1 (β = 1/9) to L1
+            and its weight falls from 2.0 to 0.25. Focal loss stays fixed for classification. With one run per
+            condition and no recorded seeds, no part of the change can be attributed to a single parameter.
           </p>
           <div class="note">
             Timing measures training iterations. Inference latency and variation across random seeds remain
@@ -769,9 +788,9 @@
           "Pillars",
           "Det3DDataPreprocessor",
           "Partition the ground plane",
-          "Assign each return to a vertical column by its x and y coordinates. A single cell spans 4 m of height. The combined run retains up to 64 points per occupied pillar.",
-          "432 × 496 cells",
-          "0.16 × 0.16 × 4 m · up to 16k train / 40k test pillars",
+          "Assign each return to a vertical column by its x and y coordinates. A single cell spans 4 m of height. The combined run caps each pillar at 64 points (the control at 32): extra points are dropped and emptier pillars are zero-padded.",
+          "432 × 496 cells (x × y)",
+          "0.16 × 0.16 × 4 m · up to 16,000 train / 40,000 test pillars",
         ],
         [
           "Features",
@@ -779,7 +798,7 @@
           "Build a bird’s-eye view",
           "Learn a 64-value feature vector per occupied pillar and place it at the matching grid location. Empty cells stay zero. The illustration uses height and density to stand in for learned features.",
           "64 × 496 × 432",
-          "Channels × height × width · batch omitted",
+          "Channels × rows (y) × columns (x) · batch omitted",
         ],
         [
           "Backbone",
@@ -787,14 +806,14 @@
           "Combine context across scales",
           "Three convolutional stages reduce spatial resolution. The neck upsamples each branch to the same resolution and concatenates three 128-channel maps. The illustration separates the three scales.",
           "384 × 248 × 216",
-          "128 + 128 + 128 channels · nominal spatial shape",
+          "128 + 128 + 128 channels · exact shape for this configuration",
         ],
         [
           "3D boxes",
           "Anchor3DHead → rotated NMS",
           "Decode the detections",
-          "The head scores class-specific anchors, regresses box offsets and estimates direction. After decoding, rotated non-maximum suppression filters overlapping proposals. The boxes above illustrate the output format.",
-          "3 classes · 2 rotations",
+          "At every cell the head scores all three classes for six anchors (three sizes × two rotations), regresses seven box offsets per anchor and classifies direction. After decoding, rotated bird’s-eye-view non-maximum suppression (IoU 0.01) removes overlapping boxes. The boxes above are hand placed to show the output format; they are not detections.",
+          "3 classes · 6 anchors per cell",
           "Pedestrian, cyclist, car · up to 50 final boxes",
         ],
       ];
@@ -958,10 +977,10 @@
           "0.08 m pillars",
           "64 points",
           "128 channels",
-          "L1 regression",
+          "L1 loss (weight 0.25)",
           "64 points + L1",
         ],
-        sign = (n) => (n > 0 ? "+" : "") + fmt(n);
+        sign = (n, k = 2) => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n), k);
       let exportRows;
       function score(n, c, d) {
         const m = $("metric").value,
@@ -979,6 +998,8 @@
           base: +r.baseline,
           val,
           delta: val - r.baseline,
+          rel: 100 * (val / r.baseline - 1),
+          baseTime: +r.baseline_ms,
           time: +r.experiment_ms,
           dt: 100 * (r.experiment_ms / r.baseline_ms - 1),
         };
@@ -1038,16 +1059,22 @@
           fmt(a.val) +
           " (" +
           sign(a.delta) +
-          " points). Mean training time changes by " +
-          sign(a.dt) +
-          "% to " +
+          " pp absolute, " +
+          sign(a.rel) +
+          " % relative). Mean training-step time changes from " +
+          fmt(a.baseTime, 1) +
+          " to " +
           fmt(a.time, 1) +
-          " ms per iteration.";
+          " ms per iteration (" +
+          sign(a.dt) +
+          " %).";
+        const logged = n === 11 && $("source").value === "log";
+        $("mismatch").hidden = !(n === 11 && !logged);
         $("foot").textContent =
-          (n === 11 && $("source").value === "log"
-            ? "Combined results use the strict-threshold log."
-            : "Selected values use table " + n + ".") +
-          " The scatter plot uses each experiment’s matched control. Select any point or table row to inspect the run.";
+          (logged
+            ? "Run 11 values come from the logged AP40 (docs/ap40.png, strict-threshold block); the control comes from printed table 11."
+            : "Selected values use printed table " + n + ".") +
+          " The scatter plot compares each experiment with its own control. Select any point or table row to inspect the run.";
         $("matrix").innerHTML = rows
           .map(
             (r) =>
@@ -1079,7 +1106,7 @@
           )
           .join("");
         exportRows = [
-          "experiment,scope,metric,difficulty,baseline,run,delta_pp,iteration_ms,time_change_pct,source",
+          "experiment,scope,metric,difficulty,baseline,run,delta_pp,delta_rel_pct,baseline_ms,iteration_ms,time_change_pct,run_source",
           ...rows.map((r) =>
             [
               names[r.n - 6],
@@ -1089,6 +1116,8 @@
               r.base,
               r.val,
               fmt(r.delta, 4),
+              fmt(r.rel),
+              r.baseTime,
               r.time,
               fmt(r.dt),
               r.n === 11 ? $("source").value : "table",
@@ -1124,7 +1153,7 @@
             k +
             "</text>";
         svg +=
-          '<text x="9" y="12">Δ pp</text><text x="240" y="291" text-anchor="middle">Training time change</text>';
+          '<text x="9" y="12">Δ pp</text><text x="240" y="291" text-anchor="middle">Δ training-step time (%)</text>';
         for (let r of rows) {
           let x = X(r.dt),
             y = Y(r.delta),

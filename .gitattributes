@@ -1,0 +1,7 @@
+# Check out every text file with the line endings it is stored with (LF), on every platform,
+# so that the SHA-256 and rebuild checks in test_repository.py also pass on Windows clones.
+* text=auto eol=lf
+# The original data files keep their exact bytes (data/kitti.csv is stored with CRLF line endings).
+data/*.csv -text
+*.png binary
+*.gif binary

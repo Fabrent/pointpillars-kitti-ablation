@@ -3,14 +3,11 @@ __pycache__/
 .venv/
 .DS_Store
 .env
-work-obj*.cf
-tb
-rebuilt.csv
 data/kitti/
 work_dirs/
 *.pth
-*.bit
-*.vi
-*.xpr
 *.zip
 *.rar
+.media/
+.browser-check/
+node_modules/
