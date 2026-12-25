@@ -1,0 +1,225 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PointPillars · LiDAR 3D</title><style>*{box-sizing:border-box}body{background:#0b121d;color:#cedced;font:17px/1.65 system-ui;margin:0}main{max-width:1070px;width:92%;margin:40px auto}h1,h2,h3{color:#fff;line-height:1.13;letter-spacing:-.04em}h1{font-size:clamp(35px,5vw,56px)}h2{font-size:29px;margin:42px 0 15px}img{width:100%;border-radius:14px}a{color:#7fe6d4;text-underline-offset:4px}b,strong{color:#fff}table{width:100%;font-size:15px;display:block;overflow:auto;border-collapse:collapse}th,td{border-bottom:1px solid #293d51;padding:12px;text-align:left;min-width:106px}th{background:#172536}pre,blockquote{padding:18px;background:#152233;border-left:3px solid #5ae6bd;margin:22px 0;overflow:auto}code{color:#a7cdff}blockquote p{margin:0}li{margin:9px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}article{padding:22px;background:#111e30;border-radius:16px;border:1px solid #263851;min-width:0}article h2{margin-top:16px}article p{font-size:16px}small{color:#89b6d6;font:13px monospace;letter-spacing:1px}nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}nav a:first-child{background:#68e0c3;color:#0c1a21;padding:9px 14px;text-decoration:none;border-radius:7px;font-size:15px;font-weight:bold}nav a{font-size:15px}</style></head><body><main><nav><a href="index.html">Launch interactive demo →</a><a href="README.md">Markdown</a></nav><h1>PointPillars on KITTI | From LiDAR points to 3D boxes</h1>
+<p><strong>How much accuracy can a detector gain while spending less time on each training step?</strong> On the three-class KITTI validation split, the combined setting moved Moderate 3D AP40 from <strong>60.71 to 61.31</strong> and cut mean iteration time from <strong>128.1 to 110.5 ms</strong>. Cars lost a fraction of a point. Pedestrians and cyclists gained.</p>
+<p><img src="docs/tour.gif" alt="Synthetic LiDAR returns progressing through pillarization, feature maps and illustrative boxes" /></p>
+<p><a href="index.html">Open the study files</a> · <a href="analysis.ipynb">Results notebook</a> · <a href="configs/combined.py">Model configuration</a> · <a href="docs/study.md">Study notes</a> · <a href="docs/ap40.png">Raw evaluation log</a></p>
+<blockquote>
+<p><strong>Try it in 60 seconds.</strong> Download and unzip the project, then double-click <code>index.html</code>. GitHub displays the source of HTML files. The interactive page runs locally in a browser with no server, GPU or network connection.</p>
+</blockquote>
+<ol>
+<li>Choose <strong>Points → Pillars → Features → Backbone → 3D boxes</strong>. Drag the synthetic scene to see how height becomes a feature on a 2D grid.</li>
+<li>Select <strong>64 points + L1</strong>, <strong>Cyclist</strong>, <strong>3D AP40</strong> and <strong>Moderate</strong>. Switch from <strong>Printed tables</strong> to <strong>Appendix B log</strong> to investigate an 8.88-point discrepancy.</li>
+<li>Select a dot to inspect its run. Export the six matched comparisons as a CSV. The table follows the selected metric and difficulty. It uses each run's original evaluation scope.</li>
+</ol>
+<h2>What the six runs show</h2>
+<p><strong>The fastest run is different from the most accurate one.</strong> Among the three-class variants, L1 alone reached 103.0 ms per iteration but lost 0.33 points. The combined run used 7.5 ms more per step than L1 alone and gained 0.93 points relative to it. These are individual historical runs. The comparison does not establish a causal effect for any one parameter.</p>
+<p><img src="docs/detail.png" alt="KITTI results panel showing paired scores and the change in time for each run" /></p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Setting</th>
+<th>Evaluation</th>
+<th style="text-align:right">Moderate 3D AP40</th>
+<th style="text-align:right">Δ vs control</th>
+<th style="text-align:right">Mean step</th>
+<th style="text-align:right">Δ time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>0.40 m pillars</td>
+<td>Car only</td>
+<td style="text-align:right">75.40</td>
+<td style="text-align:right">−0.75 pp</td>
+<td style="text-align:right">53.0 ms</td>
+<td style="text-align:right">−43.07%</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.08 m pillars</td>
+<td>Car only</td>
+<td style="text-align:right">62.37</td>
+<td style="text-align:right">−13.78 pp</td>
+<td style="text-align:right">273.5 ms</td>
+<td style="text-align:right">+193.77%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>64 points per pillar</td>
+<td>Car only</td>
+<td style="text-align:right">76.01</td>
+<td style="text-align:right">−0.14 pp</td>
+<td style="text-align:right">239.1 ms</td>
+<td style="text-align:right">+156.82%</td>
+</tr>
+<tr>
+<td>9</td>
+<td>128 encoder channels</td>
+<td>Car only</td>
+<td style="text-align:right">57.39</td>
+<td style="text-align:right">−18.76 pp</td>
+<td style="text-align:right">101.6 ms</td>
+<td style="text-align:right">+9.13%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>L1 regression</td>
+<td>Three classes</td>
+<td style="text-align:right">60.38</td>
+<td style="text-align:right">−0.33 pp</td>
+<td style="text-align:right">103.0 ms</td>
+<td style="text-align:right">−19.59%</td>
+</tr>
+<tr>
+<td>11</td>
+<td>64 points + L1</td>
+<td>Three classes</td>
+<td style="text-align:right"><strong>61.31</strong></td>
+<td style="text-align:right"><strong>+0.60 pp</strong></td>
+<td style="text-align:right"><strong>110.5 ms</strong></td>
+<td style="text-align:right"><strong>−13.74%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Runs 6–9 share a car-only control of 76.15 and 93.1 ms. Runs 10–11 share a three-class control of 60.71 and 128.1 ms. Comparing raw scores across those groups would mix two different tasks. Time change is 100 × (run / control − 1). Negative values indicate shorter training iterations. Total training cost, on-road performance and inference latency were not measured here.</p>
+<h3>What the average conceals</h3>
+<table>
+<thead>
+<tr>
+<th>Class · Moderate 3D AP40</th>
+<th style="text-align:right">Baseline</th>
+<th style="text-align:right">Combined log</th>
+<th style="text-align:right">Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pedestrian</td>
+<td style="text-align:right">46.72</td>
+<td style="text-align:right">48.0751</td>
+<td style="text-align:right">+1.36 pp</td>
+</tr>
+<tr>
+<td>Cyclist</td>
+<td style="text-align:right">59.69</td>
+<td style="text-align:right">60.5718</td>
+<td style="text-align:right">+0.88 pp</td>
+</tr>
+<tr>
+<td>Car</td>
+<td style="text-align:right">75.74</td>
+<td style="text-align:right">75.2768</td>
+<td style="text-align:right">−0.46 pp</td>
+</tr>
+<tr>
+<td>Overall</td>
+<td style="text-align:right">60.71</td>
+<td style="text-align:right">61.3079</td>
+<td style="text-align:right">+0.60 pp</td>
+</tr>
+</tbody>
+</table>
+<p>AP40 summarizes the precision–recall curve over 40 recall positions. A 0.60-point increase is an absolute change on the reported 0–100 scale. In the combined log, the overall Easy, Moderate and Hard scores are 72.9158, 61.3079 and 57.1220. The viewer keeps the 2D box, bird's-eye view (BEV), 3D and orientation metrics separate.</p>
+<h2>How MMDetection3D builds the detector</h2>
+<p><a href="configs/combined.py">The recovered configuration</a> uses a VoxelNet wrapper with a pillar encoder and a 2D backbone. The following dimensions come from this configuration. The batch axis is omitted.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Operation</th>
+<th>Shape or limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Load x, y, z and reflectance, then apply the configured range</td>
+<td>N × 4 points</td>
+</tr>
+<tr>
+<td>Voxel layer</td>
+<td>Assign points to vertical cells and cap their population</td>
+<td>64 points per cell, up to 16,000 training or 40,000 test cells</td>
+</tr>
+<tr>
+<td>PillarFeatureNet</td>
+<td>Pool learned point features into a fixed-length representation</td>
+<td>64 values per occupied pillar</td>
+</tr>
+<tr>
+<td>PointPillarsScatter</td>
+<td>Place each vector at its x–y location</td>
+<td>64 × 496 × 432</td>
+</tr>
+<tr>
+<td>SECOND</td>
+<td>Extract features with three stride-two stages</td>
+<td>64, 128 and 256 channels</td>
+</tr>
+<tr>
+<td>SECONDFPN</td>
+<td>Align three scales with strides 1, 2 and 4 and concatenate</td>
+<td>384 × 248 × 216 nominal</td>
+</tr>
+<tr>
+<td>Anchor3DHead</td>
+<td>Score anchors, regress offsets, estimate direction and suppress overlaps</td>
+<td>3 classes, 2 anchor rotations, up to 50 boxes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A point you can follow.</strong> A return at (10.02, −1.04, 0.30) m falls in column floor(10.02 / 0.16) = 62 and row floor((−1.04 + 39.68) / 0.16) = 241. The full range spans x from 0 to 69.12 m and y from −39.68 to 39.68 m. The single 4 m vertical bin spans z from −3 to 1 m. The resulting dense grid has 214,272 locations even though most may be empty. Starting at the grid origin explains why the tensor stores height 496 before width 432.</p>
+<p>The offline scene illustrates these steps using deterministic synthetic geometry and a coarse display grid. Colours represent illustrative features. The boxes are hand placed. There is no live inference or KITTI imagery in the viewer.</p>
+<h2>Evidence and reconstruction</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="data/kitti.csv">kitti.csv</a></td>
+<td>144 paired records transcribed from comparison tables 6–11. Reference scores are repeated alongside each run.</td>
+</tr>
+<tr>
+<td><a href="data/appendix.csv">appendix.csv</a></td>
+<td>Strict-threshold AP40 values transcribed from the <a href="docs/ap40.png">combined log</a>. The <a href="docs/ap11.png">AP11 log</a> is separate.</td>
+</tr>
+<tr>
+<td><a href="configs/combined.py">combined.py</a></td>
+<td>Formatted transcription of the expanded three-class configuration.</td>
+</tr>
+<tr>
+<td><a href="configs/baseline.py">baseline.py</a> and <a href="configs/l1.py">l1.py</a></td>
+<td>Reconstructed controls based on the recorded settings.</td>
+</tr>
+<tr>
+<td><a href="audit.py">audit.py</a> and <a href="analysis.ipynb">analysis.ipynb</a></td>
+<td>Independent checks for paired changes and the logged class mean.</td>
+</tr>
+</tbody>
+</table>
+<p>The printed Cyclist 3D Moderate value of <strong>69.45</strong> matches the orientation row. Replacing it with the logged 60.5718 gives (48.0751 + 60.5718 + 75.2768) / 3 = 61.3079. Both sources remain available. The viewer defaults to the log for run 11, while the command line reports the printed table first.</p>
+<p>The combined setting changes the point cap from 32 to 64, switches box regression from Smooth L1 to L1 and reduces its loss weight from 2.0 to 0.25. Classification keeps Focal Loss. A follow-up study should cross the point cap, loss family and loss weight independently, repeat each condition across seeds and time inference separately.</p>
+<h2>Reproduce the analysis</h2>
+<p>From the repository root with Python 3.10 or later, the first three commands use only the standard library.</p>
+<pre><code class="language-sh">python audit.py
+python -m unittest -v
+python build.py
+</code></pre>
+<p>The test suite checks the result matrix, the class arithmetic and the combined configuration. The build regenerates <a href="index.html">index.html</a> from <a href="view.html">view.html</a> and both CSV files. Edit the template before rebuilding. To inspect the configuration inheritance in a separate Python environment, run the optional check below.</p>
+<pre><code class="language-sh">python -m pip install mmengine==0.10.7
+python inspect_config.py
+</code></pre>
+<p>For a new training run, see <a href="docs/study.md">dataset layout, training commands and caveats</a>. The four original car-only configurations, model weights, training seed and exact GPU environment are unavailable. The historical metrics have been audited without retraining the detector.</p>
+<h2>References</h2>
+<ul>
+<li>Lang et al., <a href="https://openaccess.thecvf.com/content_CVPR_2019/papers/Lang_PointPillars_Fast_Encoders_for_Object_Detection_From_Point_Clouds_CVPR_2019_paper.pdf">PointPillars: Fast Encoders for Object Detection From Point Clouds</a>, CVPR 2019.</li>
+<li>OpenMMLab, <a href="https://github.com/open-mmlab/mmdetection3d">MMDetection3D</a>.</li>
+<li>Geiger et al., <a href="https://www.cvlibs.net/datasets/kitti/">KITTI Vision Benchmark Suite</a>.</li>
+</ul>
+<p>Third-party datasets and software retain their respective terms. No KITTI point clouds or model weights are distributed here.</p>
+</main></body></html>
