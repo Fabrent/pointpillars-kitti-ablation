@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PointPillars · Engineering study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3f5;color:#142938;font:16px/1.5 system-ui}main{max-width:1080px;padding:4vw;margin:auto}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font:600 12px monospace;letter-spacing:1.5px;border-bottom:1px solid #bac8d0;padding-bottom:18px}h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;line-height:1.05;margin:36px 0 12px}p,small{color:#486273}p{margin:0 0 22px}button,select{font:inherit;background:white;border:1px solid #b1c2cb;border-radius:6px;padding:9px;color:inherit;max-width:100%}button{background:#087469;color:white;cursor:pointer;min-width:94px}article{background:white;border-radius:14px;padding:clamp(15px,3vw,30px);margin:18px 0;box-shadow:0 3px 8px #18394a08}section{background:#102e40;color:#fff;padding:22px;border-radius:12px;margin:18px 0}section small{color:#bdd3df;display:block}strong{font-variant-numeric:tabular-nums;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}b{color:#067769}svg{width:100%;display:block}input{width:100%;accent-color:#077568}footer{font-size:13px;color:#516675;margin-top:24px}label{font-size:14px}a{color:inherit}select{font-size:15px}#chart{margin:20px 0}
+</style><main><header><span>ENGINEERING STUDIES</span><span>3D PERCEPTION</span></header>
+<script>
+const $=id=>document.getElementById(id);
+const cards=items=>$('stats').innerHTML=items.map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
+</script>
+<h1>PointPillars on KITTI</h1>
+<p>Explore six changes to the detector. Compare each run with its own baseline.</p>
+<div class="row"><select id="trial" aria-label="Experiment"><option value="11">11 · 64 points + L1</option><option value="10">10 · L1 regression</option><option value="9">09 · 128 channels</option><option value="8">08 · 64 points</option><option value="7">07 · 0.08 m pillars</option><option value="6">06 · 0.40 m pillars</option></select>
+<select id="category" aria-label="Class"><option>Overall</option><option>Pedestrian</option><option>Cyclist</option><option>Car</option></select>
+<select id="metric" aria-label="Metric"><option value="3d">3D AP40</option><option value="bev">BEV AP40</option><option value="bbox">2D AP40</option><option value="aos">AOS</option></select></div>
+<section id="stats"></section><article><div class="row"><b id="heading"></b><small>● Baseline &nbsp; <b>● Experiment</b></small></div>
+<div id="chart"></div><small id="source"></small></article>
+<footer>Tables 6–11 · KITTI validation &nbsp; / &nbsp; Timing measures training iterations. Comparisons across class setups are not equivalent.</footer></main>
+<script>
+const tables=TABLES, log=APPENDIX;
+function refresh(){
+ const n=+$('trial').value, single=n<10;
+ $('category').disabled=single;
+ if(single)$('category').value='Car';
+ const c=$('category').value,m=$('metric').value;
+ const rows=tables.filter(r=>+r.table===n&&r.category===c&&r.metric===m);
+ const points=rows.map(r=>+r.baseline);
+ const exp=rows.map(r=>n===11?+log.find(l=>l.category===c&&l.metric===m)[r.difficulty.toLowerCase()]:+r.experiment);
+ const r=rows[1],diff=exp[1]-points[1],dt=100*(r.experiment_ms/r.baseline_ms-1);
+ cards([['Moderate score',exp[1].toFixed(2)],['Change in points',(diff>0?'+':'')+diff.toFixed(2)],['Time per iteration',r.experiment_ms+' ms'],['Time change',(dt>0?'+':'')+dt.toFixed(2)+'%']]);
+ $('heading').textContent=c+' / '+$('metric').selectedOptions[0].text;
+ $('chart').innerHTML=rows.map((row,i)=>'<div style="margin-top:16px;font-size:14px">'+row.difficulty+'</div>'+[points[i],exp[i]].map((v,j)=>'<div style="display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:center;font:14px monospace;margin:5px 0"><div style="background:#edf1f3"><div style="width:'+v+'%;height:13px;background:'+(j?'#087469':'#758c9e')+'"></div></div>'+v.toFixed(2)+'</div>').join('')).join('');
+ $('source').textContent=n===11?'Experiment from Appendix B (strict thresholds). Table 11 reports Cyclist 3D Moderate as 69.45. The log shows 60.5718.':'Transcribed from table '+n+' · '+(single?'Car-only model':'Three-class model');
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=refresh);refresh();
+</script></html>

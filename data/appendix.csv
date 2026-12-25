@@ -1,0 +1,17 @@
+category,metric,easy,moderate,hard
+Pedestrian,bbox,67.2802,62.1448,58.3094
+Pedestrian,bev,62.6450,55.7670,51.2867
+Pedestrian,3d,55.3772,48.0751,43.1621
+Pedestrian,aos,51.98,47.93,44.57
+Cyclist,bbox,88.9985,73.2989,70.2714
+Cyclist,bev,83.4482,65.7220,61.7559
+Cyclist,3d,78.4234,60.5718,57.2038
+Cyclist,aos,87.57,69.45,66.14
+Car,bbox,95.8188,90.2099,87.4221
+Car,bev,92.3756,88.3793,83.9113
+Car,3d,84.9467,75.2768,71.0003
+Car,aos,95.24,88.97,85.98
+Overall,bbox,84.0325,75.2179,72.0010
+Overall,bev,79.4896,69.9561,65.6513
+Overall,3d,72.9158,61.3079,57.1220
+Overall,aos,78.26,68.78,65.57
